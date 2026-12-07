@@ -22,3 +22,22 @@ def test_density_conditions_only_for_random_maps():
             assert c["density"] == "default"
     # and those conditions can actually build a map
     rb.generate_map("canyon", "default", 0, seed=0)
+
+
+def test_planning_is_timed_without_tracemalloc(monkeypatch):
+    import tracemalloc
+    from uav_planner.voxel_grid import VoxelGrid
+
+    tracing = []
+    real = rb.AStarPlanner
+
+    class Spy(real):
+        def search(self):
+            tracing.append(tracemalloc.is_tracing())
+            return super().search()
+
+    monkeypatch.setattr(rb, "AStarPlanner", Spy)
+    row = rb.run_single_trial("astar", VoxelGrid(10, 10, 10), (0, 0, 0), (9, 9, 9),
+                              "random", "low", 0, 0, seed=0)
+    assert tracing[0] is False          # the timed run
+    assert row["memory_kb"] > 0
