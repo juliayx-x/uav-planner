@@ -39,7 +39,7 @@ def main():
     # Visualise the random map with an example path
     print("\nVisualising random map...")
     example_path = [START, (10, 10, 5), (20, 20, 10), (35, 35, 15), GOAL]
-    clustered_vg.visualise(start=START, goal=GOAL, path=example_path)
+    random_vg.visualise(start=START, goal=GOAL, path=example_path)
 
 if __name__ == "__main__":
     main()
