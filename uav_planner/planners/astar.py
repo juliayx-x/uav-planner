@@ -80,6 +80,10 @@ class AStarPlanner:
 
         t0 = time.perf_counter()
 
+        if not self.grid.is_free(*start) or not self.grid.is_free(*goal):
+            self._finalize_metrics(t0, 0, None)
+            return None
+
         open_heap = [(octile_3d(start, goal), 0.0, start)]
         g_score = {start: 0.0}
         came_from = {}
