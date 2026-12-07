@@ -7,64 +7,48 @@ def dist_3d(a, b):
     return math.sqrt(sum((a[i] - b[i]) ** 2 for i in range(3)))
 
 
-def bresenham_3d(a, b):
-    x1, y1, z1 = a
-    x2, y2, z2 = b
+def supercover_3d(a, b):
+    """Every voxel the straight segment between the centres of voxels a and b
+    passes through. Where the segment crosses exactly through an edge or
+    corner, all voxels touching that edge or corner are included, so the
+    check is conservative (Bresenham skips some voxels the segment clips)."""
+    cur = [int(v) for v in a]
+    d = [int(b[i]) - cur[i] for i in range(3)]
+    step = [1 if v > 0 else -1 for v in d]
+    n = [abs(v) for v in d]
+    k = [0, 0, 0]                     # boundaries crossed so far on each axis
+    points = [tuple(cur)]
 
-    dx, dy, dz = x2 - x1, y2 - y1, z2 - z1
-    xs = 1 if dx >= 0 else -1
-    ys = 1 if dy >= 0 else -1
-    zs = 1 if dz >= 0 else -1
-    dx, dy, dz = abs(dx), abs(dy), abs(dz)
+    while True:
+        # the next boundary on axis i is crossed at t = (2k+1) / (2n)
+        best, bn, bd = [], None, None
+        for i in range(3):
+            if k[i] >= n[i]:
+                continue
+            num, den = 2 * k[i] + 1, 2 * n[i]
+            if bn is None or num * bd < bn * den:
+                best, bn, bd = [i], num, den
+            elif num * bd == bn * den:
+                best.append(i)
+        if not best:
+            return points
 
-    points = [(x1, y1, z1)]
-    x, y, z = x1, y1, z1
+        if len(best) > 1:             # crossing an edge/corner: add the voxels around it
+            for mask in range(1, (1 << len(best)) - 1):
+                c = list(cur)
+                for j, i in enumerate(best):
+                    if mask >> j & 1:
+                        c[i] += step[i]
+                points.append(tuple(c))
 
-    if dx >= dy and dx >= dz:
-        p1, p2 = 2*dy - dx, 2*dz - dx
-        while x != x2:
-            x += xs
-            if p1 >= 0:
-                y += ys
-                p1 -= 2*dx
-            if p2 >= 0:
-                z += zs
-                p2 -= 2*dx
-            p1 += 2*dy
-            p2 += 2*dz
-            points.append((x, y, z))
-    elif dy >= dx and dy >= dz:
-        p1, p2 = 2*dx - dy, 2*dz - dy
-        while y != y2:
-            y += ys
-            if p1 >= 0:
-                x += xs
-                p1 -= 2*dy
-            if p2 >= 0:
-                z += zs
-                p2 -= 2*dy
-            p1 += 2*dx
-            p2 += 2*dz
-            points.append((x, y, z))
-    else:
-        p1, p2 = 2*dy - dz, 2*dx - dz
-        while z != z2:
-            z += zs
-            if p1 >= 0:
-                y += ys
-                p1 -= 2*dz
-            if p2 >= 0:
-                x += xs
-                p2 -= 2*dz
-            p1 += 2*dy
-            p2 += 2*dx
-            points.append((x, y, z))
-
-    return points
+        for i in best:
+            cur[i] += step[i]
+            k[i] += 1
+        points.append(tuple(cur))
 
 
 def is_segment_free(grid, a, b):
-    for (x, y, z) in bresenham_3d(a, b):
+    for (x, y, z) in supercover_3d(a, b):
         if not grid.is_free(x, y, z):
             return False
     return True
