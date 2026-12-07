@@ -138,7 +138,8 @@ def altitude_utilisation(path, grid):
 
 def _pick_start_goal(grid, env_class=None, seed=None, min_dist=None):
     if env_class == "maze":
-        return (1, 1, 1), (48, 48, 18)
+        # maze cells sit on even coordinates; odd-odd-odd cells like (1,1,1) are always wall
+        return (0, 0, 0), (48, 48, 18)
     
     rng = np.random.default_rng(seed)
     sx, sy, sz = grid.shape
