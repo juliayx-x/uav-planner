@@ -41,3 +41,17 @@ def test_planning_is_timed_without_tracemalloc(monkeypatch):
                               "random", "low", 0, 0, seed=0)
     assert tracing[0] is False          # the timed run
     assert row["memory_kb"] > 0
+
+
+def test_existing_results_file_is_not_appended_to_by_default(tmp_path, monkeypatch):
+    import pytest
+    results = tmp_path / "results.csv"
+    results.write_text("old\n")
+    monkeypatch.setattr(rb, "RESULTS_PATH", results)
+
+    with pytest.raises(SystemExit):
+        rb.run_all_conditions(conditions=[])
+    assert results.read_text() == "old\n"
+
+    rb.run_all_conditions(conditions=[], overwrite=True)
+    assert not results.exists()
