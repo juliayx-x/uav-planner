@@ -82,3 +82,17 @@ def test_deterministic_with_same_seed():
     path2 = planner2.search(max_iters=1000)
 
     assert path1 == path2
+
+def test_segment_check_catches_clipped_corner():
+    from uav_planner.planners.rrt_star import is_segment_free
+    # the segment (0,0,0)->(3,1,0) passes exactly through the corner shared by
+    # (1,0,0), (2,0,0), (1,1,0) and (2,1,0); Bresenham never visits (2,0,0)
+    grid = SimpleGrid(size=5, obstacles={(2, 0, 0)})
+    assert not is_segment_free(grid, (0, 0, 0), (3, 1, 0))
+
+
+def test_segment_check_diagonal_gap():
+    from uav_planner.planners.rrt_star import is_segment_free
+    # a pure diagonal between two blocked cells squeezes through their shared edge
+    grid = SimpleGrid(size=5, obstacles={(1, 0, 0), (0, 1, 0)})
+    assert not is_segment_free(grid, (0, 0, 0), (1, 1, 0))
