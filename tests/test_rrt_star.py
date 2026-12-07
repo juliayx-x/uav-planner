@@ -54,7 +54,7 @@ def test_path_starts_at_start():
 
     assert path is not None
     assert path[0] == start
-    assert dist_3d(path[-1], goal) <= 3.0
+    assert path[-1] == goal
 
 
 def test_path_avoids_obstacles():
@@ -122,3 +122,13 @@ def test_costs_stay_consistent_after_rewiring():
         parent = planner.nodes[node["parent"]]
         expected = parent["cost"] + dist_3d(parent["pos"], node["pos"])
         assert abs(node["cost"] - expected) < 1e-9
+
+
+def test_path_ends_on_goal_without_goal_bias():
+    grid = SimpleGrid(size=20)
+    goal = (15, 15, 15)
+    planner = RRTStarPlanner(grid, (0, 0, 0), goal, rng=np.random.default_rng(5), goal_bias=0.0)
+    path = planner.search(max_iters=1000)
+
+    assert path is not None
+    assert path[-1] == goal
