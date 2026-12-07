@@ -4,9 +4,10 @@ from scipy import stats
 import statsmodels.api as sm
 from statsmodels.formula.api import ols
 from statsmodels.stats.multicomp import pairwise_tukeyhsd
+from uav_planner.paths import RESULTS_DIR
 
 # load
-df = pd.read_csv("results/results.csv")
+df = pd.read_csv(RESULTS_DIR / "results.csv")
 df_s = df[df["success"] == True].copy()
 
 print(f"Total rows: {len(df)}")
