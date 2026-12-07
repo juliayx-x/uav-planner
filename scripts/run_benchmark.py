@@ -71,23 +71,28 @@ def generate_map(env_class, density, map_id, sx=50, sy=50, sz=20, seed=None):
     else:
         raise ValueError(f"unknown env_class '{env_class}'")
 
-def run_single_trial(algo, grid, start, goal, env_class, density, map_id, trial_id, seed=None):
-    tracemalloc.start()
-    t0 = time.perf_counter()
-
+def _plan(algo, grid, start, goal, seed):
     if algo == "astar":
         planner = AStarPlanner(grid, start, goal)
         path = planner.search()
-        nodes_explored = planner.metrics.get("nodes_expanded")
+        return path, planner.metrics.get("nodes_expanded")
     elif algo == "rrt_star":
         rng = np.random.default_rng(seed)
         planner = RRTStarPlanner(grid, start, goal, rng=rng)
         path = planner.search(max_iters=1000)
-        nodes_explored = len(planner.nodes)
-    else:
-        raise ValueError(f"unknown algo '{algo}'")
+        return path, len(planner.nodes)
+    raise ValueError(f"unknown algo '{algo}'")
 
+
+def run_single_trial(algo, grid, start, goal, env_class, density, map_id, trial_id, seed=None):
+    # tracemalloc slows planning a lot (RRT* runs ~2.7x slower), so time a
+    # clean run and measure peak memory in a second run with the same seed
+    t0 = time.perf_counter()
+    path, nodes_explored = _plan(algo, grid, start, goal, seed)
     elapsed_ms = (time.perf_counter() - t0) * 1000
+
+    tracemalloc.start()
+    _plan(algo, grid, start, goal, seed)
     _, peak_bytes = tracemalloc.get_traced_memory()
     tracemalloc.stop()
 
