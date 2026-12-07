@@ -38,11 +38,13 @@ def run_condition(condition, n_maps=10, n_trials_per_map=50, base_seed=0):
 
     return pd.DataFrame(rows, columns=COLUMNS)
 
+# obstacle density is only a parameter of the random map; the other map types
+# would just repeat the same maps three times, so they run once as "default"
 CONDITIONS = [
     {"algo": algo, "env": env, "density": density}
     for algo in ["astar", "rrt_star"]
     for env in ["random", "canyon", "clustered", "maze"]
-    for density in ["low", "medium", "high"]
+    for density in (["low", "medium", "high"] if env == "random" else ["default"])
 ]
 
 COLUMNS = [
@@ -53,10 +55,9 @@ COLUMNS = [
 
 def generate_map(env_class, density, map_id, sx=50, sy=50, sz=20, seed=None):
     density_map = {"low": 0.05, "medium": 0.15, "high": 0.30}
-    p = density_map[density]
 
     if env_class == "random":
-        return RandomMapGenerator(seed=seed, density=p).generate(
+        return RandomMapGenerator(seed=seed, density=density_map[density]).generate(
             shape=(sx, sy, sz), start=(3,3,2), goal=(sx-3,sy-3,sz-2)
         )
     elif env_class == "canyon":
