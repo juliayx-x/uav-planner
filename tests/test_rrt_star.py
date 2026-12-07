@@ -109,3 +109,16 @@ def test_nearest_includes_nodes_added_since_kd_rebuild():
     assert idx == new_idx
     assert dist == 1.0
     assert new_idx in planner._near((11, 10, 10), radius=2)
+
+
+def test_costs_stay_consistent_after_rewiring():
+    grid = SimpleGrid(size=20, obstacles={(x, 10, z) for x in range(16) for z in range(20)})
+    planner = RRTStarPlanner(grid, (0, 0, 0), (5, 19, 5), rng=np.random.default_rng(4))
+    planner.search(max_iters=1500)
+
+    for node in planner.nodes:
+        if node["parent"] is None:
+            continue
+        parent = planner.nodes[node["parent"]]
+        expected = parent["cost"] + dist_3d(parent["pos"], node["pos"])
+        assert abs(node["cost"] - expected) < 1e-9
