@@ -63,3 +63,14 @@ def test_path_avoids_obstacles():
     assert path is not None
     for voxel in path:
         assert voxel not in obstacles
+
+def test_returns_none_when_start_blocked():
+    grid = SimpleGrid(size=5, obstacles={(0, 0, 0)})
+    planner = AStarPlanner(grid, (0, 0, 0), (4, 4, 4))
+    assert planner.search() is None
+
+
+def test_returns_none_when_goal_blocked():
+    grid = SimpleGrid(size=5, obstacles={(4, 4, 4)})
+    planner = AStarPlanner(grid, (0, 0, 0), (4, 4, 4))
+    assert planner.search() is None
