@@ -92,13 +92,24 @@ class RRTStarPlanner:
             self._build_kd_tree()
 
     def _nearest(self, sample_pos):
+        # the tree is only rebuilt every kd_rebuild_interval nodes, so the
+        # nodes added since then are checked by hand
         self._ensure_kd_tree()
         dist, idx = self._kd_tree.query(sample_pos)
+        idx = int(idx)
+        for i in range(self._kd_tree_size, len(self.nodes)):
+            d = dist_3d(self.nodes[i]["pos"], sample_pos)
+            if d < dist:
+                dist, idx = d, i
         return idx, dist
 
     def _near(self, sample_pos, radius):
         self._ensure_kd_tree()
-        return self._kd_tree.query_ball_point(sample_pos, r=radius)
+        idxs = list(self._kd_tree.query_ball_point(sample_pos, r=radius))
+        for i in range(self._kd_tree_size, len(self.nodes)):
+            if dist_3d(self.nodes[i]["pos"], sample_pos) <= radius:
+                idxs.append(i)
+        return idxs
 
     def _steer(self, from_pos, to_pos, step=3):
         from_pos = np.array(from_pos, dtype=float)
