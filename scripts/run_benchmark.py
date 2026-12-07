@@ -43,7 +43,7 @@ CONDITIONS = [
     for algo in ["astar", "rrt_star"]
     for env in ["random", "canyon", "clustered", "maze"]
     for density in ["low", "medium", "high"]
-][12:]
+]
 
 COLUMNS = [
     "algorithm", "env_class", "density", "map_id", "trial_id",
