@@ -2,11 +2,11 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
-from uav_planner.paths import FIGURES_DIR
+from uav_planner.paths import FIGURES_DIR, RESULTS_DIR
 
 FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
-df = pd.read_csv("results/results.csv")
+df = pd.read_csv(RESULTS_DIR / "results.csv")
 df_s = df[df["success"] == True].copy()
 
 ENV_ORDER  = [e for e in ["random", "canyon", "clustered", "maze"]
