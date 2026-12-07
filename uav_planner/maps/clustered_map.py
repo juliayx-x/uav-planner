@@ -13,9 +13,9 @@ class ClusteredMapGenerator:
             cy = rng.integers(5, shape[1]-5)
             cz = rng.integers(2, shape[2]-2)
             r  = rng.integers(3, 7)
-            for x in range(max(0, cx-r), min(shape[0], cx+r)):
-                for y in range(max(0, cy-r), min(shape[1], cy+r)):
-                    for z in range(max(0, cz-r), min(shape[2], cz+r)):
+            for x in range(max(0, cx-r), min(shape[0], cx+r+1)):
+                for y in range(max(0, cy-r), min(shape[1], cy+r+1)):
+                    for z in range(max(0, cz-r), min(shape[2], cz+r+1)):
                         if np.linalg.norm([x-cx, y-cy, z-cz]) <= r:
                             vg.grid[x, y, z] = 1
         return vg
