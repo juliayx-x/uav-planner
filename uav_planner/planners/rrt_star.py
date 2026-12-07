@@ -216,19 +216,28 @@ class RRTStarPlanner:
         return self._extract_path(goal_threshold=goal_threshold)
 
     def _extract_path(self, goal_threshold=3.0):
+        # cheapest way to the goal through a node that can see it, and the
+        # path finishes on the goal itself rather than just near it
         best_idx = None
-        best_dist = math.inf
+        best_cost = math.inf
 
         for idx, node in enumerate(self.nodes):
             d = dist_3d(node["pos"], self.goal)
-            if d < best_dist:
-                best_dist = d
+            if d > goal_threshold:
+                continue
+            if not is_segment_free(self.grid, node["pos"], self.goal):
+                continue
+            if node["cost"] + d < best_cost:
+                best_cost = node["cost"] + d
                 best_idx = idx
 
-        if best_idx is None or best_dist > goal_threshold:
+        if best_idx is None:
             return None
 
-        return self._walk_to_root(best_idx)
+        path = self._walk_to_root(best_idx)
+        if path[-1] != self.goal:
+            path.append(self.goal)
+        return path
 
     def _walk_to_root(self, idx):
         path = []
