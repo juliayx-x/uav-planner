@@ -74,3 +74,20 @@ def test_returns_none_when_goal_blocked():
     grid = SimpleGrid(size=5, obstacles={(4, 4, 4)})
     planner = AStarPlanner(grid, (0, 0, 0), (4, 4, 4))
     assert planner.search() is None
+
+
+def test_no_squeezing_between_obstacles():
+    # two blocked cells leave only a diagonal gap at the corner of (0,0,0)
+    obstacles = {(1, 0, 0), (0, 1, 0)}
+    grid = SimpleGrid(size=3, obstacles=obstacles)
+    path = AStarPlanner(grid, (0, 0, 0), (1, 1, 0)).search()
+
+    assert path is not None
+    for a, b in zip(path, path[1:]):
+        step = tuple(q - p for p, q in zip(a, b))
+        if sum(s != 0 for s in step) > 1:
+            for i, s in enumerate(step):
+                if s:
+                    corner = list(a)
+                    corner[i] += s
+                    assert tuple(corner) not in obstacles
