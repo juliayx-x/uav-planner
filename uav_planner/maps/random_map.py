@@ -11,10 +11,10 @@ class RandomMapGenerator:
         vg = VoxelGrid(*shape)
         n_voxels = shape[0] * shape[1] * shape[2]
         n_obstacles = int(n_voxels * self.density)
-        xs = rng.integers(0, shape[0], n_obstacles)
-        ys = rng.integers(0, shape[1], n_obstacles)
-        zs = rng.integers(0, shape[2], n_obstacles)
-        vg.grid[xs, ys, zs] = 1
+        # pick distinct cells so the map really has n_obstacles obstacles
+        # (independent random coordinates repeat, giving ~14% instead of 15%)
+        flat = rng.choice(n_voxels, size=n_obstacles, replace=False)
+        vg.grid[np.unravel_index(flat, shape)] = 1
         return vg
 
     def generate(self, shape=(50, 50, 20), start=(0, 0, 0), goal=None):
