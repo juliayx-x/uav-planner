@@ -96,3 +96,16 @@ def test_segment_check_diagonal_gap():
     # a pure diagonal between two blocked cells squeezes through their shared edge
     grid = SimpleGrid(size=5, obstacles={(1, 0, 0), (0, 1, 0)})
     assert not is_segment_free(grid, (0, 0, 0), (1, 1, 0))
+
+
+def test_nearest_includes_nodes_added_since_kd_rebuild():
+    grid = SimpleGrid(size=20)
+    planner = RRTStarPlanner(grid, (0, 0, 0), (15, 15, 15),
+                             rng=np.random.default_rng(0), kd_rebuild_interval=50)
+    planner._nearest((0, 0, 0))                     # build the tree with just the root
+    new_idx = planner._add_node((10, 10, 10), 0, dist_3d((0, 0, 0), (10, 10, 10)))
+
+    idx, dist = planner._nearest((11, 10, 10))
+    assert idx == new_idx
+    assert dist == 1.0
+    assert new_idx in planner._near((11, 10, 10), radius=2)
