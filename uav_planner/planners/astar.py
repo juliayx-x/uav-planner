@@ -53,8 +53,22 @@ class AStarPlanner:
                     if dx == dy == dz == 0:
                         continue
                     n = (x+dx, y+dy, z+dz)
-                    if self.grid.is_free(*n):
+                    if self.grid.is_free(*n) and self._no_squeeze(node, (dx, dy, dz)):
                         yield n, STEP_COSTS[(dx, dy, dz)]
+
+    def _no_squeeze(self, node, step):
+        # a diagonal move must not slip between occupied voxels: every cell
+        # it touches on the way (each partial step of the move) must be free
+        x, y, z = node
+        dx, dy, dz = step
+        for mx in ((0, dx) if dx else (0,)):
+            for my in ((0, dy) if dy else (0,)):
+                for mz in ((0, dz) if dz else (0,)):
+                    if (mx, my, mz) in ((0, 0, 0), step):
+                        continue
+                    if not self.grid.is_free(x+mx, y+my, z+mz):
+                        return False
+        return True
 
     def _finalize_metrics(self, t0, nodes_expanded, path):
         elapsed = time.perf_counter() - t0
