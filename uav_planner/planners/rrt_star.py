@@ -65,6 +65,7 @@ class RRTStarPlanner:
         self.kd_rebuild_interval = kd_rebuild_interval
 
         self.nodes = [{"pos": self.start, "parent": None, "cost": 0.0}]
+        self._children = [set()]
 
         self._kd_tree = None
         self._kd_tree_size = 0
@@ -157,7 +158,20 @@ class RRTStarPlanner:
 
     def _add_node(self, pos, parent_idx, cost):
         self.nodes.append({"pos": pos, "parent": parent_idx, "cost": cost})
-        return len(self.nodes) - 1
+        self._children.append(set())
+        idx = len(self.nodes) - 1
+        if parent_idx is not None:
+            self._children[parent_idx].add(idx)
+        return idx
+
+    def _propagate_cost(self, idx):
+        # after a node's cost drops, every node below it gets cheaper by the same path
+        stack = [idx]
+        while stack:
+            i = stack.pop()
+            for c in self._children[i]:
+                self.nodes[c]["cost"] = self.nodes[i]["cost"] + dist_3d(self.nodes[i]["pos"], self.nodes[c]["pos"])
+                stack.append(c)
 
     def _rewire(self, new_idx, near_idxs):
         new_node = self.nodes[new_idx]
@@ -172,8 +186,11 @@ class RRTStarPlanner:
 
             new_cost = new_node["cost"] + dist_3d(new_node["pos"], near["pos"])
             if new_cost < near["cost"]:
+                self._children[near["parent"]].discard(near_idx)
+                self._children[new_idx].add(near_idx)
                 near["parent"] = new_idx
                 near["cost"] = new_cost
+                self._propagate_cost(near_idx)
 
     def _step(self, step_size=3, rewire_radius=5):
         sample = self._sample()
