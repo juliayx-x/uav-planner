@@ -170,8 +170,18 @@ def append_condition_results(df):
         index=False,
     )
 
-def run_all_conditions(conditions=CONDITIONS, n_maps=10, n_trials_per_map=50):
+def run_all_conditions(conditions=CONDITIONS, n_maps=10, n_trials_per_map=50,
+                       overwrite=False, append=False):
     RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    # each condition is appended as it finishes, so an old results file would
+    # silently end up with two runs' worth of rows in it
+    if RESULTS_PATH.exists():
+        if overwrite:
+            RESULTS_PATH.unlink()
+        elif not append:
+            raise SystemExit(f"{RESULTS_PATH} already exists: pass --overwrite to replace it "
+                             f"or --append to add to it")
 
     for i, condition in enumerate(conditions):
         print(f"[{i+1}/{len(conditions)}] running {condition} ...")
@@ -188,5 +198,11 @@ def run_all_conditions(conditions=CONDITIONS, n_maps=10, n_trials_per_map=50):
 
 
 if __name__ == "__main__":
-    run_all_conditions()
+    import argparse
+    ap = argparse.ArgumentParser()
+    group = ap.add_mutually_exclusive_group()
+    group.add_argument("--overwrite", action="store_true", help="replace an existing results file")
+    group.add_argument("--append", action="store_true", help="add rows to an existing results file")
+    args = ap.parse_args()
+    run_all_conditions(overwrite=args.overwrite, append=args.append)
 
