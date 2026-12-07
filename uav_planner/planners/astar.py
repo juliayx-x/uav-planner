@@ -2,7 +2,6 @@ import heapq
 import math
 import numpy as np
 import time
-import tracemalloc
 
 
 def path_smoothness(path):
@@ -59,8 +58,6 @@ class AStarPlanner:
 
     def _finalize_metrics(self, t0, nodes_expanded, path):
         elapsed = time.perf_counter() - t0
-        current, peak = tracemalloc.get_traced_memory()
-        tracemalloc.stop()
 
         if path:
             path_length = sum(
@@ -74,7 +71,6 @@ class AStarPlanner:
             "nodes_expanded": nodes_expanded,
             "time_sec": elapsed,
             "path_length": path_length,
-            "peak_memory_bytes": peak,
             "path_smoothness": path_smoothness(path) if path else None,
         }
 
@@ -82,7 +78,6 @@ class AStarPlanner:
     def search(self) -> list | None:
         start, goal = self.start, self.goal
 
-        tracemalloc.start()
         t0 = time.perf_counter()
 
         open_heap = [(octile_3d(start, goal), 0.0, start)]
