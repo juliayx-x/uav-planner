@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from api.config import Settings
+from api.middleware import RequestLogMiddleware
 from api.routes import maps, plan
 from api.store import MapStore
 
@@ -21,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health():
         return {"status": "ok"}
 
+    app.add_middleware(RequestLogMiddleware)
     app.include_router(maps.router)
     app.include_router(plan.router)
     return app
