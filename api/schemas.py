@@ -45,3 +45,39 @@ class MapObstacles(BaseModel):
     id: str
     shape: tuple[int, int, int]
     obstacles: list[Coord]
+
+
+class RRTStarParams(BaseModel):
+    """RRT* tuning. Defaults match RRTStarPlanner's own defaults."""
+    max_iters: int = Field(2000, ge=1, description="Sampling iterations (capped by the server)")
+    step_size: float = Field(3, gt=0)
+    rewire_radius: float = Field(10, gt=0)
+    goal_threshold: float = Field(3.0, gt=0)
+    goal_bias: float = Field(0.1, ge=0, le=1)
+    seed: NonNegativeInt = Field(0, description="Random seed: the same seed gives the same path")
+
+
+class PlanRequest(BaseModel):
+    map_id: str
+    start: Coord
+    goal: Coord
+    algorithm: Literal["astar", "rrt_star"] = "astar"
+    rrt_star: RRTStarParams = Field(default_factory=RRTStarParams,
+                                    description="Only used when algorithm is rrt_star")
+
+
+class PlanMetrics(BaseModel):
+    time_ms: float
+    nodes_explored: int
+    waypoints: int | None = None
+    path_length: float | None = None
+    smoothness: int | None = Field(None, description="Heading changes over 45 degrees")
+    altitude_utilisation: float | None = None
+
+
+class PlanResponse(BaseModel):
+    map_id: str
+    algorithm: Literal["astar", "rrt_star"]
+    success: bool
+    path: list[Coord] | None = None
+    metrics: PlanMetrics
