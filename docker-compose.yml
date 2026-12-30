@@ -1,0 +1,14 @@
+# Run the API with:  docker compose up --build
+# then open http://localhost:8000/docs
+services:
+  api:
+    build: .
+    image: uav-planner-api
+    ports:
+      - "8000:8000"
+    environment:
+      UAV_LOG_LEVEL: INFO
+      UAV_MAX_GENERATED_MAPS: "50"
+      UAV_MAX_RRT_ITERS: "20000"
+      UAV_MAX_MAP_DIM: "100"
+    restart: unless-stopped
