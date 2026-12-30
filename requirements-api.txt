@@ -1,0 +1,5 @@
+# minimal set needed to run the planning API (used by the Docker image)
+numpy
+scipy
+fastapi>=0.110
+uvicorn[standard]>=0.29
