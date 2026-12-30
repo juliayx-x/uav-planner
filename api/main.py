@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from api.config import Settings
-from api.routes import maps
+from api.routes import maps, plan
 from api.store import MapStore
 
 
@@ -22,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(maps.router)
+    app.include_router(plan.router)
     return app
 
 
