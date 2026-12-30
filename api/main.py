@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 
 from api.config import Settings
+from api.routes import maps
+from api.store import MapStore
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -13,11 +15,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="0.1.0",
     )
     app.state.settings = settings
+    app.state.store = MapStore(settings.maps_dir, settings.max_generated_maps)
 
     @app.get("/health", tags=["meta"])
     def health():
         return {"status": "ok"}
 
+    app.include_router(maps.router)
     return app
 
 
