@@ -4,7 +4,7 @@ import pytest
 def test_list_maps(client):
     r = client.get("/maps")
     assert r.status_code == 200
-    assert [m["id"] for m in r.json()] == ["empty", "wall"]
+    assert [m["id"] for m in r.json()] == ["empty", "sealed", "wall"]
 
 
 def test_get_map(client):

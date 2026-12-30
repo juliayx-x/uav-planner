@@ -8,12 +8,17 @@ from api.main import create_app
 
 @pytest.fixture
 def maps_dir(tmp_path):
-    """A folder with two small saved maps: an empty one and one with a wall."""
+    """A folder of small saved maps: empty, a wall with one gap, and one
+    whose cell (9, 9, 4) is sealed off by obstacles."""
     empty = np.zeros((10, 10, 5), dtype=np.uint8)
     wall = np.zeros((10, 10, 5), dtype=np.uint8)
     wall[5, :, :] = 1       # full wall at x=5 ...
     wall[5, 4:6, 0:2] = 0   # ... with one small gap
+    sealed = np.zeros((10, 10, 5), dtype=np.uint8)
+    sealed[8:, 8:, 3:] = 1
+    sealed[9, 9, 4] = 0     # free, but every neighbour is blocked
     np.save(tmp_path / "empty.npy", empty)
+    np.save(tmp_path / "sealed.npy", sealed)
     np.save(tmp_path / "wall.npy", wall)
     return tmp_path
 

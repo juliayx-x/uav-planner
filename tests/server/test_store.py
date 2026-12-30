@@ -7,7 +7,7 @@ from api.store import MapGenerationError, MapNotFound, MapStore
 def test_loads_saved_maps(maps_dir):
     store = MapStore(maps_dir)
     ids = [m.id for m in store.list()]
-    assert ids == ["empty", "wall"]
+    assert ids == ["empty", "sealed", "wall"]
     assert store.get("wall").obstacle_count == 10 * 5 - 4
 
 
