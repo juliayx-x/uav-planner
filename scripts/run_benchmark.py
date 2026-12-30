@@ -1,6 +1,5 @@
 import time
 import tracemalloc
-import math
 import numpy as np
 import pandas as pd
 
@@ -8,6 +7,7 @@ from uav_planner.voxel_grid import VoxelGrid
 from uav_planner.planners.astar import AStarPlanner
 from uav_planner.planners.rrt_star import RRTStarPlanner, dist_3d
 from uav_planner.paths import RESULTS_DIR
+from uav_planner.metrics import path_length, path_smoothness, altitude_utilisation
 from tqdm import tqdm
 from uav_planner.maps.random_map import RandomMapGenerator
 from uav_planner.maps.canyon_map import CanyonMapGenerator
@@ -97,7 +97,7 @@ def run_single_trial(algo, grid, start, goal, env_class, density, map_id, trial_
     tracemalloc.stop()
 
     success = path is not None
-    path_length = _compute_path_length(path) if success else None
+    length = path_length(path) if success else None
     smoothness = path_smoothness(path) if success else None
     altitude_utilisation_val = altitude_utilisation(path, grid) if success else None
 
@@ -107,7 +107,7 @@ def run_single_trial(algo, grid, start, goal, env_class, density, map_id, trial_
         "density": density,
         "map_id": map_id,
         "trial_id": trial_id,
-        "path_length": path_length,
+        "path_length": length,
         "time_ms": elapsed_ms,
         "nodes_explored": nodes_explored,
         "smoothness": smoothness,
@@ -115,32 +115,6 @@ def run_single_trial(algo, grid, start, goal, env_class, density, map_id, trial_
         "memory_kb": peak_bytes / 1024,
         "altitude_utilisation": altitude_utilisation_val,
     }
-
-def _compute_path_length(path):
-    return sum(dist_3d(path[i], path[i+1]) for i in range(len(path)-1))
-
-
-def path_smoothness(path):
-    if len(path) < 3:
-        return 0
-
-    changes = 0
-    for i in range(1, len(path) - 1):
-        v1 = np.array(path[i])   - np.array(path[i-1])
-        v2 = np.array(path[i+1]) - np.array(path[i])
-        cos_a = np.dot(v1, v2) / (np.linalg.norm(v1) * np.linalg.norm(v2) + 1e-9)
-        if np.arccos(np.clip(cos_a, -1, 1)) > np.pi/4:
-            changes += 1
-    return changes
-
-
-def altitude_utilisation(path, grid):
-    z_threshold = grid.shape[2] // 2
-    if not path:
-        return 0.0
-    above = sum(1 for p in path if p[2] >= z_threshold)
-    return above / len(path)
-
 
 def _pick_start_goal(grid, env_class=None, seed=None, min_dist=None):
     if env_class == "maze":
