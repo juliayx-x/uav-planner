@@ -1,5 +1,4 @@
 import numpy as np
-import matplotlib.pyplot as plt
 
 class VoxelGrid:
     def __init__(self, sx=50, sy=50, sz=20):
@@ -30,6 +29,9 @@ class VoxelGrid:
         return neighbours
 
     def visualise(self, start=None, goal=None, path=None):
+        # imported here so the planners (and the API) don't need matplotlib
+        import matplotlib.pyplot as plt
+
         obstacles = np.argwhere(self.grid == 1)
         fig = plt.figure()
         ax = fig.add_subplot(111, projection='3d')
