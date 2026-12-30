@@ -1,3 +1,6 @@
+import logging
+import os
+
 from fastapi import FastAPI
 
 from api.config import Settings
@@ -27,5 +30,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(plan.router)
     return app
 
+
+# uvicorn only sets up its own loggers; this makes the API's logs visible too
+logging.basicConfig(
+    level=os.environ.get("UAV_LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
 
 app = create_app()
