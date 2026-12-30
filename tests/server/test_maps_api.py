@@ -66,3 +66,18 @@ def test_unconnectable_map_is_422(client, monkeypatch):
     r = client.post("/maps", json={"env": "random", "shape": [20, 20, 8], "seed": 3})
     assert r.status_code == 422
     assert "connected" in r.json()["detail"]
+
+
+def test_get_obstacles(client):
+    r = client.get("/maps/wall/obstacles")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["shape"] == [10, 10, 5]
+    obstacles = {tuple(c) for c in body["obstacles"]}
+    assert len(obstacles) == 46
+    assert all(x == 5 for x, _, _ in obstacles)
+    assert (5, 4, 0) not in obstacles   # the gap
+
+
+def test_obstacles_of_unknown_map_is_404(client):
+    assert client.get("/maps/nope/obstacles").status_code == 404

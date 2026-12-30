@@ -1,6 +1,7 @@
+import numpy as np
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
-from api.schemas import MapCreate, MapSummary
+from api.schemas import MapCreate, MapObstacles, MapSummary
 from api.store import MapGenerationError, MapNotFound, MapRecord, MapStore
 
 router = APIRouter(prefix="/maps", tags=["maps"])
@@ -39,6 +40,14 @@ def list_maps(store: MapStore = Depends(get_store)):
 @router.get("/{map_id}", response_model=MapSummary)
 def get_map(map_id: str, store: MapStore = Depends(get_store)):
     return summarise(get_map_or_404(store, map_id))
+
+
+@router.get("/{map_id}/obstacles", response_model=MapObstacles)
+def get_obstacles(map_id: str, store: MapStore = Depends(get_store)):
+    """Coordinates of every occupied voxel, e.g. for drawing the map in a client."""
+    record = get_map_or_404(store, map_id)
+    coords = np.argwhere(record.grid.grid == 1).tolist()
+    return MapObstacles(id=record.id, shape=record.grid.shape, obstacles=coords)
 
 
 @router.post("", response_model=MapSummary, status_code=201,
