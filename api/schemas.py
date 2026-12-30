@@ -2,7 +2,7 @@
 and uses them to generate the OpenAPI docs at /docs."""
 from typing import Literal
 
-from pydantic import BaseModel, Field, NonNegativeInt
+from pydantic import BaseModel, Field, NonNegativeInt, field_validator
 
 # a voxel coordinate, sent as [x, y, z]
 Coord = tuple[NonNegativeInt, NonNegativeInt, NonNegativeInt]
@@ -32,6 +32,13 @@ class MapCreate(BaseModel):
         None, gt=0, le=0.6,
         description="Obstacle fraction, random maps only (default 0.15)",
     )
+
+    @field_validator("shape")
+    @classmethod
+    def shape_big_enough(cls, shape):
+        if shape[0] < 12 or shape[1] < 12 or shape[2] < 6:
+            raise ValueError("shape must be at least (12, 12, 6)")
+        return shape
 
 
 class MapObstacles(BaseModel):

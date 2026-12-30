@@ -92,6 +92,7 @@ class MapStore:
         raise MapNotFound(map_id)
 
     def generate(self, env, shape, seed, density=None):
+        """Return (record, created). created is False if the map already existed."""
         if env not in ENV_TYPES:
             raise MapGenerationError(f"unknown map type '{env}'")
         if env == "random" and density is None:
@@ -103,7 +104,7 @@ class MapStore:
         with self._lock:
             if map_id in self._generated:
                 self._generated.move_to_end(map_id)
-                return self._generated[map_id]
+                return self._generated[map_id], False
 
         vg = self._build(env, shape, seed, density)   # slow part, outside the lock
         record = MapRecord(id=map_id, source="generated", grid=vg, env=env, seed=seed, density=density)
@@ -113,7 +114,7 @@ class MapStore:
             while len(self._generated) > self.max_generated:
                 evicted, _ = self._generated.popitem(last=False)
                 log.info("evicted generated map %s", evicted)
-        return record
+        return record, True
 
     @staticmethod
     def _build(env, shape, seed, density):

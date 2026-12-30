@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
-from api.schemas import MapSummary
-from api.store import MapNotFound, MapRecord, MapStore
+from api.schemas import MapCreate, MapSummary
+from api.store import MapGenerationError, MapNotFound, MapRecord, MapStore
 
 router = APIRouter(prefix="/maps", tags=["maps"])
 
@@ -39,3 +39,24 @@ def list_maps(store: MapStore = Depends(get_store)):
 @router.get("/{map_id}", response_model=MapSummary)
 def get_map(map_id: str, store: MapStore = Depends(get_store)):
     return summarise(get_map_or_404(store, map_id))
+
+
+@router.post("", response_model=MapSummary, status_code=201,
+             responses={200: {"description": "This map had already been generated"}})
+def create_map(body: MapCreate, request: Request, response: Response,
+               store: MapStore = Depends(get_store)):
+    """Generate a map. The same env, shape, seed and density always give the same map and id."""
+    max_dim = request.app.state.settings.max_map_dim
+    if max(body.shape) > max_dim:
+        raise HTTPException(status_code=422, detail=f"each map dimension must be at most {max_dim}")
+    if body.density is not None and body.env != "random":
+        raise HTTPException(status_code=422, detail="density only applies to random maps")
+
+    try:
+        record, created = store.generate(body.env, body.shape, body.seed, body.density)
+    except MapGenerationError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+    if not created:
+        response.status_code = 200
+    return summarise(record)
