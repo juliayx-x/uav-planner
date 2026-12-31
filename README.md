@@ -16,6 +16,7 @@ scripts/                entry points you run
   plot_maps.py          plot all saved maps -> results/figures/
   compare_planners.py   A* vs RRT* side-by-side figures -> results/figures/
   run_benchmark.py      batch trials -> results/results.csv
+  sim_pybullet.py       fly planned paths with a simulated quadrotor (PyBullet)
 api/                    REST API (FastAPI) around the planners
   main.py               app setup
   routes/               /maps and /plan endpoints
@@ -44,6 +45,41 @@ python -m scripts.compare_planners
 python -m scripts.run_benchmark
 pytest
 ```
+
+## PyBullet simulation
+
+`scripts/sim_pybullet.py` flies the planned paths with a simulated quadrotor in
+[PyBullet](https://pybullet.org). It plans a path, turns it into a smooth trajectory, and
+a controller flies a 1 kg quadrotor along it, reporting tracking error, collisions and
+whether it reached the goal.
+
+<table>
+  <tr>
+    <td><img src="results/figures/sim_clustered_rrt_star.png" alt="RRT* path flown through the clustered map"></td>
+    <td><img src="results/figures/sim_canyon_astar.png" alt="A* path flown through gaps in the canyon walls"></td>
+  </tr>
+  <tr>
+    <td align="center">RRT* through the clustered map</td>
+    <td align="center">A* through the gaps in the canyon walls</td>
+  </tr>
+</table>
+
+<img src="results/figures/sim_chase_view.png" alt="Chase-camera view of the drone mid-flight">
+
+*Chase view mid-flight. Orange is the planned path, blue is where the drone actually flew;
+the green and red spheres mark the start and goal.*
+
+Run it (PyBullet needs Python 3.10–3.12; it has no prebuilt wheel for 3.13):
+
+```
+pip install pybullet
+python -m scripts.sim_pybullet                                   # all planners, prints a results table
+python -m scripts.sim_pybullet --gui --map clustered_seed42 --planner rrt_star
+python -m scripts.sim_pybullet --gui --map canyon_seed42 --start 1 1 0 --goal 48 48 0 --planner astar
+```
+
+In the GUI window, scroll to zoom and ctrl+drag to rotate. The drone is a simple rigid
+body with thrust and torque applied directly (no motor model or drag).
 
 ## REST API
 
